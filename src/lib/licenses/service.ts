@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { licenseSettings } from "@/db/schema";
 import { LICENSE_PRODUCT_IDS } from "./constants";
 import { callPaymugLicenseApi } from "./paymug";
+import { getLicenseBypassStatus, isLicenseBypassEnabled } from "./bypass";
 import type { LicenseEntitlements, LicensePlan, LicenseStatus, PaymugLicenseAction } from "./types";
 import { hashLicenseKey, normalizeLicensePlan, parseFeatures } from "./utils";
 
@@ -49,10 +50,14 @@ function toLicenseStatus(settings: typeof licenseSettings.$inferSelect): License
 }
 
 export async function getLicenseStatus(env: CloudflareEnv): Promise<LicenseStatus> {
+	if (isLicenseBypassEnabled(env)) return getLicenseBypassStatus();
 	return toLicenseStatus(await getOrCreateLicenseSettings(env));
 }
 
 export async function getLicenseEntitlements(env: CloudflareEnv): Promise<LicenseEntitlements> {
+	if (isLicenseBypassEnabled(env)) {
+		return { plan: "team", canCustomizeBranding: true, canManageAccounts: true, canShareMailboxes: true, accountSeatLimit: null, canForwardEmail: true };
+	}
 	try {
 		const status = await getLicenseStatus(env);
 		// Pro adds accounts up to its seat limit; Team is unlimited and also unlocks shared mailboxes.
@@ -76,6 +81,7 @@ async function updateLicenseFromPaymug(
 	instanceUrl: string,
 	requestedPlan?: Exclude<LicensePlan, "community">,
 ): Promise<LicenseStatus> {
+	if (isLicenseBypassEnabled(env)) return getLicenseBypassStatus();
 	const settings = await getOrCreateLicenseSettings(env);
 	const licenseKeyHash = licenseKey ? await hashLicenseKey(licenseKey) : null;
 	if (action === "validate" && (!licenseKeyHash || settings.licenseKeyHash !== licenseKeyHash)) {

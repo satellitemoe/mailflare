@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/d1";
 import { schema } from "@/db/schema";
 import { isExternalDatabase } from "./external";
+import { isLicenseBypassEnabled, markLicenseBypassDatabase } from "@/lib/licenses/bypass";
 
 export type AppDatabase = ReturnType<typeof createD1Db>;
 
@@ -18,11 +19,11 @@ export function createDb(d1: D1Database): AppDatabase {
 	return createD1Db(d1);
 }
 
-export function getDb(env: Pick<CloudflareEnv, "DB">) {
+export function getDb(env: Pick<CloudflareEnv, "DB" | "MAILFLARE_LICENSE_BYPASS">) {
 	if (!env.DB) {
 		throw new Error("No database binding configured");
 	}
-	return createDb(env.DB);
+	return markLicenseBypassDatabase(createDb(env.DB), isLicenseBypassEnabled(env));
 }
 
 export { schema };

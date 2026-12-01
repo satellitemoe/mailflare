@@ -1,8 +1,10 @@
 import { eq } from "drizzle-orm";
 import type { AppDatabase } from "@/db";
 import { licenseSettings } from "@/db/schema";
+import { isLicenseBypassDatabase } from "@/lib/licenses/bypass";
 
 export async function isTeamMailboxSharingEnabled(db: AppDatabase): Promise<boolean> {
+	if (isLicenseBypassDatabase(db)) return true;
 	try {
 		const [license] = await db
 			.select({ plan: licenseSettings.plan, state: licenseSettings.state })
