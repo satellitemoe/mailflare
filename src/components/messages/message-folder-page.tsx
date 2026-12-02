@@ -33,6 +33,7 @@ import { dispatchMessageCountsDelta, toggleMessageStar } from "./message-list-ro
 import { useMessageNavigation } from "./message-navigation";
 import { rememberOpenedUnreadMessage } from "./message-detail-navigation-utils";
 import { useConversationView } from "./use-conversation-view";
+import { useMessageListDensity } from "./message-list-density";
 import { OpenedIndicator } from "./message-open-status";
 import { MessageNotesPopover, NoteBadge } from "./message-notes-popover";
 import type { MessageFolderConfig, MessageFolderPageProps, MessageListRowProps, RowMessageAction } from "./types";
@@ -113,6 +114,7 @@ function MessageListRowComponent({
 	active = false,
 	opening = false,
 	compact = false,
+	density = "default",
 	currentAccountName,
 	onSelectedChange,
 	onMessageAction,
@@ -125,6 +127,8 @@ function MessageListRowComponent({
 	canMovePromotions = false,
 }: MessageListRowProps) {
 	const { t } = useLanguage();
+	const compactRowClass = density === "extra-compact" ? "gap-2 py-1.5" : density === "compact" ? "gap-2.5 py-2" : "gap-3 py-3";
+	const previewClass = density === "default" ? "mt-0.5 leading-5" : "mt-0 leading-4";
 	const Icon = config.icon;
 	const [read, setRead] = useState(message.read);
 	const [threadUnread, setThreadUnread] = useState(message.threadUnread);
@@ -211,7 +215,7 @@ function MessageListRowComponent({
 		const compactRow = (
 			<div
 				role={swipeable ? undefined : "listitem"}
-				className={`group relative grid grid-cols-[20px_minmax(0,1fr)] gap-3 border-l-2 px-4 py-3 bg-(--row-bg) transition-colors ${active || opening
+				className={`group relative grid grid-cols-[20px_minmax(0,1fr)] ${compactRowClass} border-l-2 px-4 bg-(--row-bg) transition-colors ${active || opening
 					? "border-l-blue-600 [--row-bg:var(--color-blue-50)]"
 					: selected
 						? "border-l-transparent [--row-bg:var(--color-neutral-50)]"
@@ -258,12 +262,12 @@ function MessageListRowComponent({
 						</span>
 					</span>
 					<span
-						className={`mt-1 block truncate text-sm ${unread ? "font-semibold text-neutral-900" : "text-neutral-700"
+						className={`${density === "default" ? "mt-1" : "mt-0.5"} block truncate text-sm ${unread ? "font-semibold text-neutral-900" : "text-neutral-700"
 							}`}
 					>
 						{message.subject ?? t("list.noSubject")}
 					</span>
-					<span className="mt-0.5 block truncate text-xs leading-5 text-neutral-500">
+					<span className={`${previewClass} block truncate text-xs text-neutral-500`}>
 						{preview}
 					</span>
 				</Link>
@@ -304,7 +308,7 @@ function MessageListRowComponent({
 	}
 
 	const className =
-		`group relative grid min-h-12 w-full grid-cols-[24px_32px_minmax(160px,80px)_1fr_auto] items-center gap-3 px-6 text-left text-sm hover:z-10 hover:bg-[#f2f6fc] hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-inset has-[a:focus-visible]:ring-blue-600 ${active || selected || opening ? "bg-blue-50" : ""
+		`group relative grid ${density === "extra-compact" ? "min-h-8" : density === "compact" ? "min-h-10" : "min-h-12"} w-full grid-cols-[24px_32px_minmax(160px,80px)_1fr_auto] items-center gap-3 px-6 text-left text-sm hover:z-10 hover:bg-[#f2f6fc] hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-inset has-[a:focus-visible]:ring-blue-600 ${active || selected || opening ? "bg-blue-50" : ""
 		} ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`;
 	const content = (
 		<>
@@ -432,6 +436,7 @@ export function MessageFolderPage({
 	const isMobile = useIsMobile();
 	const hasHover = useHasHover();
 	const compactRowActions = compact && hasHover;
+	const [density] = useMessageListDensity();
 	// Row actions can resolve after the reader has moved. Compare against the
 	// message that is open now, not the one that was open when the request began.
 	const selectedMessageIdRef = useRef(selectedMessageId);
@@ -747,6 +752,7 @@ export function MessageFolderPage({
 			opening={message.id === visibleOpeningMessageId}
 			onOpening={markMessageOpening}
 			compact={compact || isMobile}
+			density={density}
 			currentAccountName={currentAccountName}
 			onSelectedChange={updateSelectedMessage}
 			onMessageAction={handleMessageAction}

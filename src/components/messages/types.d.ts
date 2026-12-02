@@ -3,6 +3,7 @@ import type { LucideIcon } from "@/components/icons";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { Message, MessageFolder } from "@/hooks/types";
 import type { BulkMessageAction } from "@/app/api/messages/bulk/types";
+import type { MessageListDensity } from "./message-list-density";
 
 export type MessageFolderConfig = {
 	folder: MessageFolder;
@@ -26,6 +27,7 @@ export type MessageListRowProps = {
 	active?: boolean;
 	opening?: boolean;
 	compact?: boolean;
+	density?: MessageListDensity;
 	currentAccountName?: string;
 	onSelectedChange: (messageId: string, selected: boolean) => void;
 	onMessageAction: (messageId: string, action: RowMessageAction) => Promise<void>;
