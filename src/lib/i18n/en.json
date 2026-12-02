@@ -932,6 +932,7 @@
 	"message.previous.received": "Previous message received at {date}",
 	"message.previous.sent": "Previous message sent at {date}",
 	"auth.email": "Email",
+	"auth.username": "Username",
 	"auth.password": "Password",
 	"auth.signIn": "Sign in",
 	"auth.signingIn": "Signing in...",

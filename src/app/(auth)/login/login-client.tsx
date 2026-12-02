@@ -272,16 +272,21 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
     >
       <form method="post" onSubmit={onSubmit} className="space-y-5">
         <div className="space-y-2">
-          <Label htmlFor="email">{t("auth.email")}</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="username webauthn"
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? "login-error" : undefined}
-            required
-          />
+          <Label htmlFor="username">{t("auth.username")}</Label>
+          <div className="flex items-center gap-2">
+            <Input
+              id="username"
+              name="username"
+              type="text"
+              autoComplete="username webauthn"
+              autoCapitalize="none"
+              autoCorrect="off"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "login-error" : undefined}
+              required
+            />
+            <span className="shrink-0 text-sm text-neutral-500">@satellite.moe</span>
+          </div>
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">

@@ -15,7 +15,7 @@ export async function submitLogin(form: FormData): Promise<{ ok: boolean; data: 
 		headers: { "Content-Type": "application/json" },
 		signal: AbortSignal.timeout(20_000),
 		body: JSON.stringify({
-			email: form.get("email"),
+			email: `${String(form.get("username") ?? "").trim()}@satellite.moe`,
 			password: form.get("password"),
 			turnstileToken: form.get("turnstileToken"),
 		}),

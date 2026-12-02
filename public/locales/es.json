@@ -913,6 +913,7 @@
 	"message.previous.received": "Mensaje anterior recibido el {date}",
 	"message.previous.sent": "Mensaje anterior enviado el {date}",
 	"auth.email": "Correo electrónico",
+	"auth.username": "Nombre de usuario",
 	"auth.password": "Contraseña",
 	"auth.signIn": "Iniciar sesión",
 	"auth.signingIn": "Iniciando sesión...",
