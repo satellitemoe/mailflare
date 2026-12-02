@@ -17,7 +17,6 @@ import {
 } from "./worker-utils";
 import { runWithD1Session } from "./src/lib/d1-session-context";
 import { processImportJob } from "./src/lib/import/jobs";
-import { autoUpdateJob } from "./src/lib/scheduled/auto-update-job";
 import { dailyJobs, frequentJobs, runScheduledJob } from "./src/lib/scheduled/jobs";
 import { processWebhookRetry, type WebhookRetryMessage } from "./src/lib/email/webhooks";
 import { resolveIncomingMail, forwardMessage } from "./src/lib/email/incoming";
@@ -174,7 +173,7 @@ export default {
 		const now = new Date(controller.scheduledTime);
 		// Both crons run the frequent jobs; the daily ones belong to 02:00 UTC alone. The lists are shared with
 		// the self-hosted scheduler and the Vercel cron routes (src/lib/scheduled/jobs.ts).
-		const jobs = [...frequentJobs(env, now), autoUpdateJob(env), ...(controller.cron === "0 2 * * *" ? dailyJobs(env, now) : [])];
+		const jobs = [...frequentJobs(env, now), ...(controller.cron === "0 2 * * *" ? dailyJobs(env, now) : [])];
 		for (const job of jobs) ctx.waitUntil(runScheduledJob(job));
 	},
 } satisfies ExportedHandler<CloudflareEnv>;

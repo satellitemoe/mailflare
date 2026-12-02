@@ -6,6 +6,7 @@ export interface BundledMigration {
 export interface MigrationStatus {
 	ready: boolean;
 	pending: string[];
+	/** Compatibility field for the dormant updater; matching-release detection is disabled. */
 	unknown: string[];
 }
 
